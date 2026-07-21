@@ -1,4 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Description
+This project grew out of my desire to train my musical perception. With that in mind, I created a quiz that works like a 7-level game, in which the user listens to a random note and tries to identify the note being played from among the options.
+
+The note-playback feature uses the Web Audio API to play the frequency corresponding to each note in the natural C major scale.
+
+## App screen-captures
+### Home
+<img src="./home.png"/>
+
+### Game Lobby
+<img src="./game-lobby.png"/>
+
+### Game screen
+<img src="./game-running-screen.png"/> 
+
+
 
 ## Getting Started
 
