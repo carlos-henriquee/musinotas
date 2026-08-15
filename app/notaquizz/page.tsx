@@ -1,7 +1,7 @@
 "use client"
 import Link from "next/link";
 import { useRef, useState } from "react";
-
+import ResultModal from "../components/resultModal";
 interface Nota {
     freq:number;
     nome:string;
@@ -27,6 +27,10 @@ export default function Notaquizz () {
     const [faseAtual, setFaseAtual] = useState<number>(0);
     const [jogoFinalizado, setJogoFinalizado] = useState<boolean>(true);
     const[acertos, setAcertos] = useState<number>(0);
+    const [resultModalVisible, setResultModalVisible] = useState<boolean>(true)
+
+
+
     // eslint-disable-next-line react-hooks/purity
     const randomIndex = Math.floor(Math.random()*notas.length);
     
@@ -93,7 +97,7 @@ export default function Notaquizz () {
             window.alert("Errou!");
         }
         if(faseAtual==7) {
-            alert(`Jogo finalizado! Acertos:${acertos}/7`);
+            setResultModalVisible(true)
             setAcertos(0);
             setJogoFinalizado(true);
 
@@ -135,6 +139,23 @@ export default function Notaquizz () {
                 Tocar
             </button>
             }
+            {(resultModalVisible)&&(
+                <>
+                <ResultModal acertos={acertos}/>
+
+                <button 
+                className="mt-40 cursor-pointer bg-white text-black font-bold
+                p-2 w-28 text-center rounded-sm" 
+                onClick={
+                    ()=>setResultModalVisible(false)
+                }
+                >
+                    Ok
+                </button>
+
+                </>
+                
+            )}
             <div className="mt-10  grid grid-cols-3 grid-rows-2 ">
                 {(notaCorreta&&!jogoFinalizado)&&
                     alternativas.map(opcao=>(
