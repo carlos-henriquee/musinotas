@@ -1,7 +1,12 @@
 "use client"
 import Link from "next/link";
 import { useRef, useState } from "react";
-import ResultModal from "../components/resultModal";
+
+import FinalResultModal from "../components/finalResultModal";
+import PositiveResultModal from "../components/PositiveResultModal";
+import NegativeResultModal from "../components/NegativeResultModal";
+
+
 interface Nota {
     freq:number;
     nome:string;
@@ -27,10 +32,10 @@ export default function Notaquizz () {
     const [faseAtual, setFaseAtual] = useState<number>(0);
     const [jogoFinalizado, setJogoFinalizado] = useState<boolean>(true);
     const[acertos, setAcertos] = useState<number>(0);
-    const [resultModalVisible, setResultModalVisible] = useState<boolean>(true)
-
-
-
+    const [finalResultModalVisible, setFinalResultModalVisible] = useState<boolean>(false)
+    const [positiveResultModalVisible, setPositiveResultModalVisible] = useState<boolean>(false)
+    const [negativeResultModalVisible, setNegativeResultModalVisible] = useState<boolean>(false)
+    
     // eslint-disable-next-line react-hooks/purity
     const randomIndex = Math.floor(Math.random()*notas.length);
     
@@ -88,28 +93,43 @@ export default function Notaquizz () {
 
         tocarNota(correta.freq)
     }
+    const resetar = (modal:string)=>{
+        if(modal=="final") {
+            setFinalResultModalVisible(false)
+            setAcertos(0);
+            setJogoFinalizado(true);
+        }
+        else if(modal=="fase"&&faseAtual!=7) {
+            setPositiveResultModalVisible(false)
+            setNegativeResultModalVisible(false)
+            novaFase(faseAtual+1)
+        }
+        
+    }
+
     const verifica = (btnfreq:number)=>{
         
         if(btnfreq==notaCorreta!.freq) {
-            window.alert("Acertou!");
+            if(faseAtual==7) {
+                setJogoFinalizado(true);
+                setFinalResultModalVisible(true);
+                setAcertos(0)
+            }
+            else{
+                setPositiveResultModalVisible(true)
+            }
             setAcertos(acertos+1);
         }else{
-            window.alert("Errou!");
+            setNegativeResultModalVisible(true)
         }
-        if(faseAtual==7) {
-            setResultModalVisible(true)
-            setAcertos(0);
-            setJogoFinalizado(true);
-
-        }else{
-            novaFase(faseAtual+1);
-        }
+        
     }
     const iniciar = ()=>{
         setJogoFinalizado(false);
 
         novaFase(1)
     }
+
     return (
     <div className="flex flex-col justify-center">
         <Link href="/" className="self-start ml-5 mt-5 cursor-pointer font-bold text-2xl">Inicio</Link>
@@ -139,15 +159,15 @@ export default function Notaquizz () {
                 Tocar
             </button>
             }
-            {(resultModalVisible)&&(
+            {(finalResultModalVisible)&&(
                 <>
-                <ResultModal acertos={acertos}/>
+                <FinalResultModal acertos={acertos}/>
 
                 <button 
                 className="mt-40 cursor-pointer bg-white text-black font-bold
                 p-2 w-28 text-center rounded-sm" 
                 onClick={
-                    ()=>setResultModalVisible(false)
+                    ()=>resetar("final")
                 }
                 >
                     Ok
@@ -156,8 +176,56 @@ export default function Notaquizz () {
                 </>
                 
             )}
+
+            {/* acertou */}
+            {(positiveResultModalVisible)&&(
+                <>
+                <PositiveResultModal/>
+
+                <button 
+                className="mt-30 cursor-pointer bg-white text-black font-bold
+                p-2 w-28 text-center rounded-sm" 
+                onClick={
+                    ()=>resetar("fase")
+                }
+                >
+                    Ok
+                </button>
+
+                </>
+            )
+
+            }
+
+            {/* errou */}
+            {(negativeResultModalVisible)&&(
+                <>
+                <NegativeResultModal/>
+
+                <button 
+                className="mt-30 cursor-pointer bg-white text-black font-bold
+                p-2 w-28 text-center rounded-sm" 
+                onClick={
+                    ()=>resetar("fase")
+                }
+                >
+                    Ok
+                </button>
+
+                </>
+            )
+
+            }
             <div className="mt-10  grid grid-cols-3 grid-rows-2 ">
-                {(notaCorreta&&!jogoFinalizado)&&
+                {
+                (
+                notaCorreta&&
+                !jogoFinalizado&&
+                !finalResultModalVisible&&
+                !negativeResultModalVisible&&
+                !positiveResultModalVisible
+                )
+                    &&
                     alternativas.map(opcao=>(
                         <button key={opcao.freq} 
                         className="cursor-pointer m-2 p-2 rounded-sm font-bold bg-red-500"

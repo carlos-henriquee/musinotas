@@ -13,7 +13,14 @@ The note-playback feature uses the Web Audio API to play the frequency correspon
 ### Game screen
 <img src="./game-running-screen.png"/> 
 
+## Correct Answer Screen
+<img src="./positive-modal.png"/> 
 
+## Wrong Answer Screen
+<img src="./negative-modal.png"/> 
+
+## Game Over
+<img src="./game-over.png"/> 
 
 ## Getting Started
 
